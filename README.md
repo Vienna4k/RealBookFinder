@@ -35,7 +35,7 @@ elsewhere, set `TESSDATA_PREFIX` to the directory containing `eng.traineddata`.
 Open PowerShell in the project folder:
 
 ```powershell
-cd 'D:\VSCodeProjects\C++Projects\RealBookFinder'
+cd 'C:\path\to\RealBookFinder'
 $env:Path = "C:\msys64\ucrt64\bin;$env:Path"
 .\build.ps1
 .\build\RealBookFinder.exe
@@ -54,8 +54,8 @@ The build script compiles the app and runs its focused tests.
    changing files. A search reports files that are missing an index or only partly indexed.
 
 The `data` folder in the working directory contains the saved folder and extracted page
-text. It is ignored by Git because indexes may contain copyrighted or private material.
-Do not upload your PDFs or generated indexes.
+text. It and PDF files are ignored by Git because they may contain copyrighted or private
+material. Do not upload your PDFs or generated indexes.
 
 ## Important limitations
 

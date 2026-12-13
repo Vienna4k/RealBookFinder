@@ -9,7 +9,7 @@ Set-Location $PSScriptRoot
 $env:Path = "$root\bin;$env:Path"
 New-Item -ItemType Directory -Force build | Out-Null
 & $compiler -std=c++17 -Wall -Wextra -Wpedantic -Iinclude `
-    src\main.cpp src\SongIndex.cpp -o build\RealBookFinder.exe
+    src\main.cpp src\SongIndex.cpp -static -o build\RealBookFinder.exe
 if ($LASTEXITCODE -ne 0) { throw 'Application build failed.' }
 
 & $compiler -std=c++17 -Wall -Wextra -Wpedantic -Iinclude `

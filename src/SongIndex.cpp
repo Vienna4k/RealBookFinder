@@ -3,6 +3,7 @@
 
 #include <algorithm>
 #include <cctype>
+#include <charconv>
 #include <fstream>
 #include <memory>
 #include <utility>
@@ -81,6 +82,16 @@ std::string withoutLeadingArticle(const std::string& text) {
     return text;
 }
 
+int parsePage(const std::string& value, const fs::path& file, size_t lineNumber) {
+    int page = 0;
+    const auto result = std::from_chars(value.data(), value.data() + value.size(), page);
+    if (result.ec != std::errc{} || result.ptr != value.data() + value.size() || page < 1) {
+        throw SearchError("Invalid page in " + file.u8string() + " at line " +
+                          std::to_string(lineNumber));
+    }
+    return page;
+}
+
 }
 
 std::string normalizeSearchText(const std::string& text) {
@@ -136,7 +147,16 @@ std::vector<Song> CsvIndexSource::readSongs() const {
             throw SearchError("Invalid song entry in " + file_.u8string() + " at line " +
                               std::to_string(number));
         }
-        songs.push_back({displayTitle(fields[0]), book_});
+        const int firstPage = parsePage(fields[1], file_, number);
+        std::optional<int> lastPage;
+        if (fields.size() == 3 && !fields[2].empty()) {
+            lastPage = parsePage(fields[2], file_, number);
+            if (*lastPage < firstPage) {
+                throw SearchError("Invalid page range in " + file_.u8string() + " at line " +
+                                  std::to_string(number));
+            }
+        }
+        songs.push_back({displayTitle(fields[0]), book_, firstPage, lastPage});
     }
     if (input.bad()) {
         throw SearchError("Cannot read song index: " + file_.u8string());
@@ -149,7 +169,7 @@ SongIndex::SongIndex(const fs::path& catalogDirectory) {
     std::ifstream input(manifest, std::ios::binary);
     if (!input) {
         throw SearchError("Cannot open book catalog: " + manifest.u8string() +
-                          ". Run the app from its project folder.");
+                          ". Keep the catalog folder next to the build folder.");
     }
     std::string line;
     size_t number = 0;

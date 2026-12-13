@@ -31,10 +31,13 @@ int main() {
     assert(matches.size() == 2);
     assert(matches[0].title == "The Example Song");
     assert(matches[0].book == "First Book");
+    assert(matches[0].firstPage == 1 && matches[0].lastPage == 1);
     assert(matches[1].book == "Second Book");
+    assert(matches[1].firstPage == 5 && !matches[1].lastPage);
     assert(index.search("a fine romance").size() == 1);
     assert(index.search("example song").size() == 2);
-    assert(index.search("say \"hello\"").size() == 1);
+    const auto range = index.search("say \"hello\"");
+    assert(range.size() == 1 && range[0].firstPage == 2 && range[0].lastPage == 3);
     assert(index.search("unknown").empty());
     assert(index.search("comment").empty());
     assert(index.books().size() == 2);
@@ -46,6 +49,22 @@ int main() {
     }
     assert(rejected);
 
+    std::ofstream(root / "first.csv") << "Example,12oops,13\n";
+    rejected = false;
+    try {
+        SongIndex invalid(root);
+    } catch (const SearchError&) {
+        rejected = true;
+    }
+    assert(rejected);
+    std::ofstream(root / "first.csv") << "Example,4,3\n";
+    rejected = false;
+    try {
+        SongIndex invalid(root);
+    } catch (const SearchError&) {
+        rejected = true;
+    }
+    assert(rejected);
     std::ofstream(root / "first.csv") << "\"unfinished,1,1\n";
     rejected = false;
     try {

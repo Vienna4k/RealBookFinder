@@ -3,12 +3,15 @@
 
 #include <filesystem>
 #include <memory>
+#include <optional>
 #include <string>
 #include <vector>
 
 struct Song {
     std::string title;
     std::string book;
+    int firstPage;
+    std::optional<int> lastPage;
 };
 
 class IndexSource {

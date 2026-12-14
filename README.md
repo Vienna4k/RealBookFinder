@@ -29,3 +29,7 @@ folder. If PowerShell blocks scripts, use `powershell -ExecutionPolicy Bypass -F
 handles errors, and the CSV files store the song indexes.
 
 Indexes by [Adam Spiers](https://github.com/aspiers/book-indices)
+
+## Screenshot
+
+![Real Book Finder in Use](Example.png)
